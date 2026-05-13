@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenShift Lightspeed &mdash; Integrated Architecture (Tech Preview)</title>
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --surface2: #21262d; --surface3: #282e36;
+    --border: #30363d; --text: #e6edf3; --muted: #8b949e;
+    --blue: #58a6ff; --purple: #bc8cff; --green: #3fb950; --orange: #d29922;
+    --red: #f85149; --teal: #39d2c0; --pink: #f778ba;
+    --radius: 12px; --shadow: 0 4px 24px rgba(0,0,0,.5);
+  }
+  [data-theme="light"] {
+    --bg: #f6f8fa; --surface: #ffffff; --surface2: #f0f2f5; --surface3: #e8ebef;
+    --border: #d0d7de; --text: #1f2328; --muted: #656d76;
+    --blue: #0969da; --purple: #8250df; --green: #1a7f37; --orange: #9a6700;
+    --red: #cf222e; --teal: #1b9e8c; --pink: #bf3989;
+    --shadow: 0 4px 24px rgba(0,0,0,.08);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 0; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(16px); }
+  .header-inner { max-width: 1400px; margin: 0 auto; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 1.3rem; font-weight: 600; }
+  .header h1 em { font-style: normal; color: var(--purple); }
+  .theme-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 5px 14px; border-radius: 20px; cursor: pointer; font-size: .8rem; }
+  .container { max-width: 1400px; margin: 0 auto; padding: 32px 28px 60px; }
+  .stitle { font-size: 1.2rem; font-weight: 600; margin-bottom: 6px; }
+  .ssub { color: var(--muted); font-size: .9rem; margin-bottom: 24px; }
+  .diagram { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; overflow-x: auto; margin-bottom: 28px; }
+  .diagram svg { width: 100%; display: block; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; position: relative; overflow: hidden; transition: transform .12s, box-shadow .12s; }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .card h3 { font-size: .95rem; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .card p { color: var(--muted); font-size: .84rem; }
+  .card .mono { font-family: 'SFMono-Regular', Consolas, monospace; font-size: .78rem; background: var(--surface2); padding: 2px 6px; border-radius: 4px; }
+  .card.c-blue::before { background: var(--blue); }
+  .card.c-purple::before { background: var(--purple); }
+  .card.c-green::before { background: var(--green); }
+  .card.c-orange::before { background: var(--orange); }
+  .card.c-teal::before { background: var(--teal); }
+  .card.c-pink::before { background: var(--pink); }
+  .card.c-red::before { background: var(--red); }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: .7rem; font-weight: 600; }
+  .pill-blue { background: #58a6ff22; color: var(--blue); }
+  .pill-purple { background: #bc8cff22; color: var(--purple); }
+  .pill-green { background: #3fb95022; color: var(--green); }
+  .pill-orange { background: #d2992222; color: var(--orange); }
+  .pill-teal { background: #39d2c022; color: var(--teal); }
+  .pill-pink { background: #f778ba22; color: var(--pink); }
+  @media (max-width: 768px) { .cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <h1>OpenShift Lightspeed &mdash; <em>Integrated Architecture (Tech Preview)</em></h1>
+    <button class="theme-btn" onclick="document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')">Toggle Theme</button>
+  </div>
+</div>
+<div class="container">
+    <div class="stitle">Integrated Architecture &mdash; Tech Preview</div>
+    <div class="ssub">Two user paths under one operator &mdash; no dedicated Chat pod. Current OLS (RAG-powered assistant) on the left, Agentic proposals (ephemeral sandbox pods, CRD-only console) on the right.</div>
+    <div class="diagram">
+      <svg viewBox="0 0 1200 880" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ib" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5" fill="#58a6ff"/></marker>
+          <marker id="ip" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5" fill="#bc8cff"/></marker>
+          <marker id="ik" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5" fill="#f778ba"/></marker>
+          <marker id="io" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5" fill="#d29922"/></marker>
+          <marker id="ir" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5" fill="#f85149"/></marker>
+          <marker id="it" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5" fill="#39d2c0"/></marker>
+        </defs>
+        <rect x="10" y="120" width="250" height="400" rx="18" fill="#58a6ff06" stroke="#58a6ff" stroke-width="1" stroke-dasharray="6,4" opacity=".35"/>
+        <text x="135" y="142" text-anchor="middle" font-size="10" fill="#58a6ff" font-weight="600" opacity=".5" font-family="sans-serif" letter-spacing="1.5">CURRENT OLS</text>
+        <rect x="770" y="120" width="320" height="430" rx="18" fill="#3fb95006" stroke="#3fb950" stroke-width="1" stroke-dasharray="6,4" opacity=".35"/>
+        <text x="930" y="142" text-anchor="middle" font-size="10" fill="#3fb950" font-weight="600" opacity=".5" font-family="sans-serif" letter-spacing="1.5">AGENTIC (TECH PREVIEW)</text>
+        <rect x="405" y="15" width="300" height="60" rx="14" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+        <text x="555" y="42" text-anchor="middle" font-size="14" fill="#58a6ff" font-weight="700" font-family="sans-serif">User</text>
+        <text x="555" y="60" text-anchor="middle" font-size="10" fill="#8b949e" font-family="sans-serif">OpenShift Web Console</text>
+        <rect x="30" y="160" width="200" height="90" rx="14" fill="#161b22" stroke="#bc8cff" stroke-width="2"/>
+        <text x="130" y="182" text-anchor="middle" font-size="11" fill="#bc8cff" font-weight="700" font-family="sans-serif">lightspeed-console</text>
+        <text x="130" y="198" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">React + PatternFly plugin</text>
+        <line x1="50" y1="206" x2="210" y2="206" stroke="#30363d" stroke-width=".5"/>
+        <text x="130" y="222" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">Floating chat popover</text>
+        <text x="130" y="238" text-anchor="middle" font-size="8.5" fill="#8b949e" font-family="sans-serif">Attach YAML / logs &middot; console proxy</text>
+        <rect x="30" y="270" width="200" height="130" rx="14" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+        <text x="130" y="290" text-anchor="middle" font-size="11" fill="#3fb950" font-weight="700" font-family="sans-serif">lightspeed-service</text>
+        <text x="130" y="306" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">Python &middot; FastAPI &middot; LangChain</text>
+        <line x1="50" y1="314" x2="210" y2="314" stroke="#30363d" stroke-width=".5"/>
+        <text x="130" y="328" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">8-step query pipeline</text>
+        <text x="130" y="344" text-anchor="middle" font-size="8.5" fill="#8b949e" font-family="sans-serif">POST /v1/streaming_query</text>
+        <rect x="40" y="354" width="180" height="38" rx="8" fill="#161b22" stroke="#d29922" stroke-width="1" opacity=".8"/>
+        <text x="130" y="370" text-anchor="middle" font-size="9" fill="#d29922" font-weight="600" font-family="sans-serif">FAISS Vector Store</text>
+        <text x="130" y="384" text-anchor="middle" font-size="8" fill="#8b949e" font-family="sans-serif">Semantic RAG &middot; LlamaIndex &middot; OCP docs</text>
+        <circle cx="48" cy="370" r="7" fill="#58a6ff"/><text x="48" y="374" text-anchor="middle" font-size="7" fill="#fff" font-weight="700" font-family="sans-serif">3</text>
+        <rect x="30" y="410" width="200" height="90" rx="14" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
+        <text x="130" y="432" text-anchor="middle" font-size="11" fill="#58a6ff" font-weight="700" font-family="sans-serif">PostgreSQL</text>
+        <text x="130" y="448" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">Conversation cache &middot; Quota</text>
+        <line x1="50" y1="456" x2="210" y2="456" stroke="#30363d" stroke-width=".5"/>
+        <text x="130" y="472" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">Token tracking</text>
+        <text x="130" y="488" text-anchor="middle" font-size="8.5" fill="#8b949e" font-family="sans-serif">Conversation history</text>
+        <rect x="415" y="250" width="200" height="90" rx="14" fill="#161b22" stroke="#f778ba" stroke-width="2"/>
+        <text x="515" y="272" text-anchor="middle" font-size="12" fill="#f778ba" font-weight="700" font-family="sans-serif">LLM API</text>
+        <text x="515" y="288" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">OpenAI &middot; Azure &middot; WatsonX</text>
+        <line x1="435" y1="296" x2="595" y2="296" stroke="#30363d" stroke-width=".5"/>
+        <text x="515" y="312" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">Claude &middot; RHOAI &middot; Vertex AI</text>
+        <text x="515" y="328" text-anchor="middle" font-size="8" fill="#8b949e" font-family="sans-serif">RHEL AI &middot; AWS Bedrock</text>
+        <rect x="415" y="360" width="200" height="90" rx="14" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+        <text x="515" y="382" text-anchor="middle" font-size="10" fill="#f85149" font-weight="700" font-family="sans-serif">openshift-mcp-server</text>
+        <text x="515" y="398" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">K8s tools via MCP protocol</text>
+        <line x1="435" y1="406" x2="595" y2="406" stroke="#30363d" stroke-width=".5"/>
+        <text x="515" y="422" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">pods &middot; helm &middot; tekton &middot; routes</text>
+        <text x="515" y="438" text-anchor="middle" font-size="8.5" fill="#8b949e" font-family="sans-serif">kubevirt &middot; kiali &middot; CRUD</text>
+        <rect x="415" y="470" width="200" height="90" rx="14" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+        <text x="515" y="492" text-anchor="middle" font-size="11" fill="#f85149" font-weight="700" font-family="sans-serif">K8s / OpenShift</text>
+        <text x="515" y="508" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">Cluster under management</text>
+        <line x1="435" y1="516" x2="595" y2="516" stroke="#30363d" stroke-width=".5"/>
+        <text x="515" y="532" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">CRDs &middot; Pod logs &middot; RBAC</text>
+        <text x="515" y="548" text-anchor="middle" font-size="8.5" fill="#8b949e" font-family="sans-serif">Agent cluster actions</text>
+        <rect x="800" y="160" width="200" height="90" rx="14" fill="#161b22" stroke="#bc8cff" stroke-width="2"/>
+        <text x="900" y="180" text-anchor="middle" font-size="9.5" fill="#bc8cff" font-weight="700" font-family="sans-serif">lightspeed-agentic-console</text>
+        <text x="900" y="196" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">React + PatternFly plugin</text>
+        <line x1="820" y1="204" x2="980" y2="204" stroke="#30363d" stroke-width=".5"/>
+        <text x="900" y="220" text-anchor="middle" font-size="9" fill="#d29922" font-weight="600" font-family="sans-serif">CRD-only &middot; No direct pod HTTP</text>
+        <text x="900" y="236" text-anchor="middle" font-size="8.5" fill="#8b949e" font-family="sans-serif">Proposals &middot; Approvals &middot; Pod logs</text>
+        <rect x="800" y="270" width="200" height="140" rx="14" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+        <text x="900" y="290" text-anchor="middle" font-size="9" fill="#3fb950" font-weight="700" font-family="sans-serif">lightspeed-agentic-sandbox</text>
+        <text x="900" y="306" text-anchor="middle" font-size="9" fill="#3fb950" font-family="sans-serif">POD &times;N &middot; Ephemeral per step</text>
+        <line x1="820" y1="314" x2="980" y2="314" stroke="#30363d" stroke-width=".5"/>
+        <text x="900" y="330" text-anchor="middle" font-size="8.5" fill="#8b949e" font-family="sans-serif">POST /v1/agent/run &middot; Structured JSON</text>
+        <text x="900" y="346" text-anchor="middle" font-size="8.5" fill="#8b949e" font-family="sans-serif">Analysis &middot; Execution &middot; Verification</text>
+        <text x="900" y="362" text-anchor="middle" font-size="8.5" fill="#8b949e" font-family="sans-serif">Escalation &middot; via SandboxClaim</text>
+        <line x1="820" y1="370" x2="980" y2="370" stroke="#30363d" stroke-width=".5"/>
+        <text x="900" y="386" text-anchor="middle" font-size="8" fill="#d29922" font-family="sans-serif">Operator is sole caller</text>
+        <text x="900" y="400" text-anchor="middle" font-size="8" fill="#d29922" font-family="sans-serif">GET /health readiness &middot; Step-scoped RBAC</text>
+        <rect x="800" y="430" width="200" height="90" rx="14" fill="#161b22" stroke="#d29922" stroke-width="1.5"/>
+        <text x="900" y="452" text-anchor="middle" font-size="11" fill="#d29922" font-weight="700" font-family="sans-serif">agentic-skills</text>
+        <text x="900" y="468" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">OCI image &rarr; /app/skills</text>
+        <line x1="820" y1="476" x2="980" y2="476" stroke="#30363d" stroke-width=".5"/>
+        <text x="900" y="492" text-anchor="middle" font-size="9" fill="#8b949e" font-family="sans-serif">openshift-docs &middot; kubernetes-docs</text>
+        <text x="900" y="508" text-anchor="middle" font-size="8.5" fill="#8b949e" font-family="sans-serif">cluster-update-advisor</text>
+        <rect x="200" y="620" width="310" height="55" rx="14" fill="#161b22" stroke="#39d2c0" stroke-width="2"/>
+        <text x="355" y="642" text-anchor="middle" font-size="11" fill="#39d2c0" font-weight="700" font-family="sans-serif">lightspeed-operator</text>
+        <text x="355" y="658" text-anchor="middle" font-size="8" fill="#8b949e" font-family="sans-serif">Go &middot; controller-runtime &middot; OLSConfig</text>
+        <text x="355" y="670" text-anchor="middle" font-size="7.5" fill="#8b949e" font-family="sans-serif">Deploys OLS stack &middot; imports lightspeed-agentic-operator</text>
+        <rect x="530" y="620" width="350" height="55" rx="14" fill="#161b22" stroke="#39d2c0" stroke-width="2"/>
+        <text x="705" y="642" text-anchor="middle" font-size="10" fill="#39d2c0" font-weight="700" font-family="sans-serif">lightspeed-agentic-operator</text>
+        <text x="705" y="658" text-anchor="middle" font-size="8" fill="#8b949e" font-family="sans-serif">Go module &middot; Agent &middot; Proposal &middot; ProposalApproval &middot; LLMProvider</text>
+        <text x="705" y="670" text-anchor="middle" font-size="7.5" fill="#8b949e" font-family="sans-serif">Orchestrates proposals &middot; SandboxClaim lifecycle</text>
+        <path d="M510,647 L530,647" fill="none" stroke="#39d2c0" stroke-width="1" opacity=".5" marker-end="url(#it)"/>
+        <path d="M200,620 L5,620 L5,205 L30,205" fill="none" stroke="#39d2c0" stroke-width=".8" stroke-dasharray="4,3" opacity=".4" marker-end="url(#it)"/>
+        <path d="M5,315 L30,315" fill="none" stroke="#39d2c0" stroke-width=".8" stroke-dasharray="4,3" opacity=".4" marker-end="url(#it)"/>
+        <path d="M5,455 L30,455" fill="none" stroke="#39d2c0" stroke-width=".8" stroke-dasharray="4,3" opacity=".4" marker-end="url(#it)"/>
+        <text x="50" y="612" font-size="7.5" fill="#39d2c0" opacity=".6" font-family="sans-serif">deploys OLS stack</text>
+        <path d="M880,620 L1095,620 L1095,205 L1000,205" fill="none" stroke="#39d2c0" stroke-width=".8" stroke-dasharray="4,3" opacity=".4" marker-end="url(#it)"/>
+        <text x="910" y="612" font-size="7.5" fill="#39d2c0" opacity=".6" font-family="sans-serif">deploys console + creates SandboxClaims</text>
+        <path d="M780,620 L780,385 L800,385" fill="none" stroke="#39d2c0" stroke-width="1.2" opacity=".7" marker-end="url(#it)"/>
+        <text x="755" y="540" font-size="7" fill="#39d2c0" opacity=".8" font-family="sans-serif" transform="rotate(-90,755,540)">creates SandboxClaim &middot; calls POST /run</text>
+        <path d="M615,620 L615,564" fill="none" stroke="#39d2c0" stroke-width=".8" stroke-dasharray="4,3" opacity=".4" marker-end="url(#it)"/>
+        <text x="623" y="595" font-size="7.5" fill="#39d2c0" opacity=".6" font-family="sans-serif">watches CRDs</text>
+        <line x1="455" y1="75" x2="170" y2="156" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ib)"/>
+        <text x="305" y="108" font-size="8.5" fill="#58a6ff" font-family="sans-serif">HTTPS</text>
+        <circle cx="315" cy="118" r="9" fill="#58a6ff"/><text x="315" y="122" text-anchor="middle" font-size="8" fill="#fff" font-weight="700" font-family="sans-serif">1</text>
+        <line x1="130" y1="250" x2="130" y2="266" stroke="#bc8cff" stroke-width="2" marker-end="url(#ip)"/>
+        <text x="55" y="262" font-size="7.5" fill="#bc8cff" font-weight="600" font-family="sans-serif">streaming_query</text>
+        <circle cx="115" cy="260" r="9" fill="#58a6ff"/><text x="115" y="264" text-anchor="middle" font-size="8" fill="#fff" font-weight="700" font-family="sans-serif">2</text>
+        <path d="M190,270 L190,258 L390,258 L390,295 L415,295" fill="none" stroke="#f778ba" stroke-width="1.5" marker-end="url(#ik)"/>
+        <text x="300" y="252" font-size="8" fill="#f778ba" font-family="sans-serif">LLM call</text>
+        <circle cx="290" cy="258" r="9" fill="#58a6ff"/><text x="290" y="262" text-anchor="middle" font-size="8" fill="#fff" font-weight="700" font-family="sans-serif">4</text>
+        <path d="M230,345 L390,345 L390,405 L415,405" fill="none" stroke="#f85149" stroke-width="1.5" marker-end="url(#ir)"/>
+        <circle cx="310" cy="345" r="9" fill="#58a6ff"/><text x="310" y="349" text-anchor="middle" font-size="8" fill="#fff" font-weight="700" font-family="sans-serif">5</text>
+        <line x1="655" y1="75" x2="870" y2="156" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#ib)"/>
+        <text x="762" y="108" font-size="8.5" fill="#58a6ff" font-family="sans-serif">HTTPS</text>
+        <circle cx="758" cy="118" r="9" fill="#3fb950"/><text x="758" y="122" text-anchor="middle" font-size="8" fill="#fff" font-weight="700" font-family="sans-serif">6</text>
+        <path d="M800,220 L660,220 L660,505 L615,505" fill="none" stroke="#bc8cff" stroke-width="1.5" marker-end="url(#ip)"/>
+        <text x="665" y="350" font-size="7.5" fill="#bc8cff" font-family="sans-serif" transform="rotate(-90,665,350)">watches CRDs &middot; k8sPatch approvals &middot; pod logs</text>
+        <circle cx="730" cy="220" r="9" fill="#3fb950"/><text x="730" y="224" text-anchor="middle" font-size="8" fill="#fff" font-weight="700" font-family="sans-serif">7</text>
+        <line x1="900" y1="410" x2="900" y2="426" stroke="#d29922" stroke-width="1.5" marker-end="url(#io)"/>
+        <text x="915" y="422" font-size="8" fill="#d29922" font-family="sans-serif">skills</text>
+        <circle cx="885" cy="420" r="9" fill="#3fb950"/><text x="885" y="424" text-anchor="middle" font-size="8" fill="#fff" font-weight="700" font-family="sans-serif">8</text>
+        <path d="M800,315 L770,315 L770,295 L615,295" fill="none" stroke="#f778ba" stroke-width="1.5" marker-end="url(#ik)"/>
+        <text x="700" y="288" font-size="8" fill="#f778ba" font-family="sans-serif">LLM</text>
+        <circle cx="770" cy="305" r="9" fill="#3fb950"/><text x="770" y="309" text-anchor="middle" font-size="8" fill="#fff" font-weight="700" font-family="sans-serif">9</text>
+        <path d="M800,370 L750,370 L750,530 L615,530" fill="none" stroke="#f85149" stroke-width="1.5" marker-end="url(#ir)"/>
+        <text x="700" y="520" font-size="7.5" fill="#f85149" font-family="sans-serif">scoped RBAC</text>
+        <circle cx="750" cy="450" r="9" fill="#3fb950"/><text x="750" y="454" text-anchor="middle" font-size="7" fill="#fff" font-weight="700" font-family="sans-serif">10</text>
+        <path d="M515,450 L515,466" fill="none" stroke="#f85149" stroke-width=".8" stroke-dasharray="4,3" marker-end="url(#ir)"/>
+        <text x="525" y="462" font-size="7" fill="#f85149" font-family="sans-serif">K8s API</text>
+        <line x1="130" y1="400" x2="130" y2="406" stroke="#58a6ff" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ib)"/>
+        <text x="140" y="407" font-size="7" fill="#58a6ff" font-family="sans-serif">cache</text>
+        <path d="M800,355 L615,405" fill="none" stroke="#f85149" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ir)"/>
+        <text x="710" y="370" font-size="7" fill="#f85149" font-family="sans-serif">MCP tools</text>
+        <circle cx="35" cy="700" r="7" fill="#58a6ff"/><text x="46" y="704" font-size="8.5" fill="#58a6ff" font-weight="600" font-family="sans-serif">1-5 Current OLS flow</text>
+        <circle cx="195" cy="700" r="7" fill="#3fb950"/><text x="206" y="704" font-size="8.5" fill="#3fb950" font-weight="600" font-family="sans-serif">6-10 Agentic flow (Tech Preview)</text>
+        <line x1="410" y1="700" x2="440" y2="700" stroke="#39d2c0" stroke-width="1" stroke-dasharray="4,3" opacity=".5"/>
+        <text x="446" y="704" font-size="8.5" fill="#39d2c0" font-weight="600" opacity=".6" font-family="sans-serif">Operator deploys</text>
+        <line x1="550" y1="700" x2="580" y2="700" stroke="#39d2c0" stroke-width="1.2" opacity=".7"/>
+        <text x="586" y="704" font-size="8.5" fill="#39d2c0" font-weight="600" opacity=".6" font-family="sans-serif">Operator runtime call</text>
+        <circle cx="35" cy="730" r="7" fill="#58a6ff"/><text x="35" y="734" text-anchor="middle" font-size="7" fill="#fff" font-weight="700" font-family="sans-serif">1</text>
+        <text x="48" y="734" font-size="8" fill="#8b949e" font-family="sans-serif">User opens chat in OpenShift Console</text>
+        <circle cx="35" cy="750" r="7" fill="#58a6ff"/><text x="35" y="754" text-anchor="middle" font-size="7" fill="#fff" font-weight="700" font-family="sans-serif">2</text>
+        <text x="48" y="754" font-size="8" fill="#8b949e" font-family="sans-serif">Console sends streaming_query to lightspeed-service</text>
+        <circle cx="35" cy="770" r="7" fill="#58a6ff"/><text x="35" y="774" text-anchor="middle" font-size="7" fill="#fff" font-weight="700" font-family="sans-serif">3</text>
+        <text x="48" y="774" font-size="8" fill="#8b949e" font-family="sans-serif">Service retrieves context via FAISS semantic RAG</text>
+        <circle cx="35" cy="790" r="7" fill="#58a6ff"/><text x="35" y="794" text-anchor="middle" font-size="7" fill="#fff" font-weight="700" font-family="sans-serif">4</text>
+        <text x="48" y="794" font-size="8" fill="#8b949e" font-family="sans-serif">Service calls LLM API with augmented prompt</text>
+        <circle cx="35" cy="810" r="7" fill="#58a6ff"/><text x="35" y="814" text-anchor="middle" font-size="7" fill="#fff" font-weight="700" font-family="sans-serif">5</text>
+        <text x="48" y="814" font-size="8" fill="#8b949e" font-family="sans-serif">Service invokes MCP tools for live cluster data</text>
+        <circle cx="600" cy="730" r="7" fill="#3fb950"/><text x="600" y="734" text-anchor="middle" font-size="7" fill="#fff" font-weight="700" font-family="sans-serif">6</text>
+        <text x="613" y="734" font-size="8" fill="#8b949e" font-family="sans-serif">User opens AI Hub &mdash; browses and approves proposals</text>
+        <circle cx="600" cy="750" r="7" fill="#3fb950"/><text x="600" y="754" text-anchor="middle" font-size="7" fill="#fff" font-weight="700" font-family="sans-serif">7</text>
+        <text x="613" y="754" font-size="8" fill="#8b949e" font-family="sans-serif">Console watches CRDs, patches ProposalApproval, streams pod logs</text>
+        <circle cx="600" cy="770" r="7" fill="#3fb950"/><text x="600" y="774" text-anchor="middle" font-size="7" fill="#fff" font-weight="700" font-family="sans-serif">8</text>
+        <text x="613" y="774" font-size="8" fill="#8b949e" font-family="sans-serif">Sandbox loads skills from agentic-skills image volume</text>
+        <circle cx="600" cy="790" r="7" fill="#3fb950"/><text x="600" y="794" text-anchor="middle" font-size="7" fill="#fff" font-weight="700" font-family="sans-serif">9</text>
+        <text x="613" y="794" font-size="8" fill="#8b949e" font-family="sans-serif">Sandbox calls LLM API (Claude, Gemini, OpenAI via LLMProvider)</text>
+        <circle cx="600" cy="810" r="7" fill="#3fb950"/><text x="600" y="814" text-anchor="middle" font-size="6.5" fill="#fff" font-weight="700" font-family="sans-serif">10</text>
+        <text x="613" y="814" font-size="8" fill="#8b949e" font-family="sans-serif">Sandbox interacts with K8s cluster (analysis: read-only, execution: scoped write)</text>
+        <rect x="10" y="840" width="1180" height="25" rx="6" fill="#d2992215" stroke="#d29922" stroke-width=".8"/>
+        <text x="600" y="857" text-anchor="middle" font-size="9" fill="#d29922" font-weight="600" font-family="sans-serif">Tech Preview: No dedicated Chat pod &middot; Console is CRD-only (useK8sWatchResource + k8sPatch) &middot; All sandbox pods ephemeral via SandboxClaim &middot; Operator is sole caller of POST /v1/agent/run</text>
+      </svg>
+    </div>
+    <div class="cards">
+      <div class="card c-purple">
+        <h3><span class="pill pill-purple">UI</span> lightspeed-console</h3>
+        <p>Current OLS frontend. OpenShift Console dynamic plugin with floating chat popover, context attachment (YAML, pod logs, events), streaming responses via console proxy. Conversation history in Redux state.</p>
+      </div>
+      <div class="card c-green">
+        <h3><span class="pill pill-green">Service</span> lightspeed-service</h3>
+        <p>Current OLS backend. Python/FastAPI with full query pipeline: K8s RBAC auth, quota management, sensitive data redaction, semantic RAG retrieval (FAISS + LlamaIndex), LLM provider routing via LangChain, MCP tool execution, and streaming responses.</p>
+      </div>
+      <div class="card c-purple">
+        <h3><span class="pill pill-purple">UI</span> lightspeed-agentic-console</h3>
+        <p><strong>CRD-only frontend.</strong> React + PatternFly console plugin. Watches Proposal, ProposalApproval, Agent, and *Result CRs. Patches ProposalApproval for approvals. Streams sandbox pod logs via K8s API. No direct HTTP to sandbox pods, no SSE streaming, no chat UI.</p>
+      </div>
+      <div class="card c-green">
+        <h3><span class="pill pill-green">Runtime</span> lightspeed-agentic-sandbox</h3>
+        <p><strong>Ephemeral only.</strong> FastAPI + multi-provider agent SDK. Single endpoint: <span class="mono">POST /v1/agent/run</span> with <span class="mono">outputSchema</span> for structured JSON. Four step types: Analysis (read-only), Execution (scoped-write), Verification (read-only), Escalation (read-only). Provisioned via SandboxClaim, called by operator only.</p>
+      </div>
+      <div class="card c-teal">
+        <h3><span class="pill pill-teal">Infra</span> lightspeed-operator</h3>
+        <p>Go operator managing both stacks via <span class="mono">OLSConfig</span> CRD. Deploys lightspeed-service, console plugin, PostgreSQL. Imports <span class="mono">lightspeed-agentic-operator</span> as a Go module (gated by <span class="mono">LightspeedAgents</span> feature gate) to enable agentic capabilities.</p>
+      </div>
+      <div class="card c-teal">
+        <h3><span class="pill pill-teal">Infra</span> lightspeed-agentic-operator</h3>
+        <p>Agentic orchestration operator imported as Go module. Reconciles <span class="mono">Agent</span>, <span class="mono">Proposal</span>, <span class="mono">ProposalApproval</span>, and <span class="mono">LLMProvider</span> CRDs. Drives proposal lifecycle phases, creates SandboxClaim per step, polls Sandbox CR for <span class="mono">Ready=True</span> + <span class="mono">serviceFQDN</span>, calls <span class="mono">POST /v1/agent/run</span>, writes *Result CRs, releases claim.</p>
+      </div>
+      <div class="card c-red">
+        <h3><span class="pill pill-pink">Tools</span> openshift-mcp-server</h3>
+        <p>Go-based MCP server exposing Kubernetes operations as tools. Used by both lightspeed-service (OLS query pipeline) and agentic sandbox pods (agent tool loops). Shared center column resource.</p>
+      </div>
+    </div>
+</div>
+</body>
+</html>
